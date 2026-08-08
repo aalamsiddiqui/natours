@@ -65,3 +65,6 @@ class APIFeatures {
 }
 
 module.exports = APIFeatures
+
+// Code for the APIFeatures class is complete and ready to be used in your application.
+//  It provides methods for filtering, sorting, limiting fields, and paginating query results based on the request query parameters.
