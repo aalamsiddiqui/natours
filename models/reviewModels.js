@@ -41,17 +41,7 @@ const reviewSchema = new mongoose.Schema({
     }
 );
 
-// reviewSchema.pre(/^find/, function (){
-//     this.populate({
-//         path: 'tour',
-//         select: 'name price duration difficulty'
-//            }).populate({
-//         path: 'user',
-//         select: 'name photo'
-//     });
-// })
-
-reviewSchema.pre(/^find/, function (){
+reviewSchema.pre(/^find/, function () {
     this.populate({
         path: 'user',
         select: 'name photo'
