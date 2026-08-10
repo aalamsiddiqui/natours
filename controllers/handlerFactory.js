@@ -62,25 +62,26 @@ exports.getOne = (Model, popOptions) => CatchAsync(async (req, res, next) => {
 
     res.status(200).json({
         status: 'success',
-        data: { 
-            data : doc
-         }
+        data: {
+            data: doc
+        }
     });
     next()
 })
 
-exports.getAll = Model=> CatchAsync(async (req, res, next) => {
+exports.getAll = Model => CatchAsync(async (req, res, next) => {
 
     // to allow for nested GET reviews on Tour (hack)
     const filter = {};
-    if (req.params.tourId) {filter.tour = req.params.tourId};
+    if (req.params.tourId) { filter.tour = req.params.tourId };
     //EXECUTE THE QUERY
     const features = new APIFeatures(Model.find(filter), req.query)
         .filter()
         .sort()
         .limitFields()
         .paginate()
-    const docs = await features.query
+    // const docs = await features.query.explain();
+    const docs = await features.query;
 
     // SEND THE RESPONSE
     res.status(200).json({

@@ -22,11 +22,11 @@ const tourSchema = new mongoose.Schema({
         type: String,
         required: [true, 'A tour must have a difficulty']
     },
-    ratingAverage: {
+    ratingsAverage: {
         type: Number,
         default: 4.5
     },
-    ratingQuantity: {
+    ratingsQuantity: {
         type: Number,
         default: 0
     },
@@ -60,14 +60,14 @@ const tourSchema = new mongoose.Schema({
         select: false
     },
     startLocation: {
-    type: {
-        type: String,
-        enum: ['Point'],
-        default: 'Point'
-    },
-    coordinates: [Number],
-    address: String,
-    description: String
+        type: {
+            type: String,
+            enum: ['Point'],
+            default: 'Point'
+        },
+        coordinates: [Number],
+        address: String,
+        description: String
     },
     locations: [
         {
@@ -96,6 +96,9 @@ const tourSchema = new mongoose.Schema({
     }
 );
 
+tourSchema.index({ price: 1, ratingsAverage: -1 });
+tourSchema.index({ slug: 1 });
+
 tourSchema.virtual('durationWeeks').get(function () {
     return this.duration / 7;
 });
@@ -112,13 +115,13 @@ tourSchema.virtual('reviews',
 
 tourSchema.pre('save', function () {
     this.slug = slugify(this.name, { lower: true, remove: /[^\w-]+/g });
-    
+
 });
 
 tourSchema.pre('save', async function () {
     const guidesPromises = this.guides.map(async id => await User.findById(id));
     this.guides = await Promise.all(guidesPromises);
-    
+
 });
 
 tourSchema.pre(/^find/, function () {
