@@ -62,26 +62,43 @@ const tourSchema = new mongoose.Schema({
     startLocation: {
         type: {
             type: String,
-            enum: ['Point'],
             default: 'Point'
         },
         coordinates: [Number],
-        address: String,
-        description: String
+        geometry: {
+            type: {
+                type: String,
+                default: 'Point'
+            },
+            coordinates: [Number]
+        }
     },
     locations: [
         {
             type: {
                 type: String,
-                enum: ['Point'],
                 default: 'Point'
             },
-            coordinates: [Number],
+            coordinates: {
+                type: [Number],
+                required: true
+            },
+            geometry: {
+                type: {
+                    type: String,
+                    default: 'Point'
+                },
+                coordinates: {
+                    type: [Number],
+                    required: true
+                }
+            },
             address: String,
             description: String,
             day: Number
         }
     ],
+
     guides: [
         {
             type: mongoose.Schema.ObjectId,
