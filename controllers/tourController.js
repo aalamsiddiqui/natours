@@ -1,10 +1,10 @@
 console.log('CONTROLLER LOADED')
 const Tour = require('./../models/tourModels')
 const catchAsync = require('./../utils/catchAsync')
-// const AppError = require('./../utils/appError')
+const AppError = require('./../utils/appError')
 const factory = require('./handlerFactory')
 
-exports.aliasTopTours = catchAsync(async(req, res, next) => {
+exports.aliasTopTours = catchAsync(async (req, res, next) => {
     // NOTE: In Express 5, req.query is a read-only getter, so we can't replace the whole object
     // We must clear existing properties and set new ones on the existing object!
     Object.keys(req.query).forEach(key => delete req.query[key]);
@@ -17,7 +17,7 @@ exports.aliasTopTours = catchAsync(async(req, res, next) => {
 
 
 exports.getAllTours = factory.getAll(Tour)
-exports.getTour = factory.getOne(Tour, { path : 'reviews'})
+exports.getTour = factory.getOne(Tour, { path: 'reviews' })
 exports.updateTour = factory.updateOne(Tour)
 exports.createTour = factory.createOne(Tour)
 exports.deleteTour = factory.deleteOne(Tour)
@@ -67,6 +67,30 @@ exports.getMonthlyPlan = catchAsync(async (req, res, next) => {
     res.status(200).json({
         status: 'success',
         data: { tours }
+    });
+    next()
+})
+
+// /tours-within/:distance/center/:latlng/unit/:unit
+// /tours-within/233/center/19.775661, 79.136593/unit/mi
+exports.getToursWithin = catchAsync(async (req, res, next) => {
+    const { distance, latlng, unit } = req.params;
+    const [lat, lng] = latlng.split(',');
+
+    const radius = unit === 'mi' ? distance / 3963.2 : distance / 6378.1;
+
+    if (!lat || !lng) {
+        return next(new AppError('Please provide latitude and longitude in the format lat,lng.', 400));
+    }
+
+    const tours = await Tour.find({ startLocation: { $geoWithin: { $centerSphere: [[lng, lat], radius] } } });
+
+    res.status(200).json({
+        status: 'success',
+        results: tours.length,
+        data: {
+            data:tours 
+        }
     });
     next()
 })

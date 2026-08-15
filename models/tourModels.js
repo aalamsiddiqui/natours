@@ -20,11 +20,18 @@ const tourSchema = new mongoose.Schema({
     },
     difficulty: {
         type: String,
-        required: [true, 'A tour must have a difficulty']
+        required: [true, 'A tour must have a difficulty'],
+        enum: {
+            values: ['easy', 'medium', 'difficult'],
+            message: 'Difficulty is either: easy, medium, difficult'
+        }
     },
     ratingsAverage: {
         type: Number,
-        default: 4.5
+        default: 4.5,
+        min: [1, 'Rating must be above 1.0'],
+        max: [5, 'Rating must be below 5.0'],
+        set: val => Math.round(val * 10) / 10 // 4.6666, 46.666, 47, 4.7
     },
     ratingsQuantity: {
         type: Number,
@@ -115,6 +122,7 @@ const tourSchema = new mongoose.Schema({
 
 tourSchema.index({ price: 1, ratingsAverage: -1 });
 tourSchema.index({ slug: 1 });
+tourSchema.index({ startLocation: '2dsphere' });
 
 tourSchema.virtual('durationWeeks').get(function () {
     return this.duration / 7;
@@ -163,8 +171,6 @@ tourSchema.post('aggregate', function (docs) {
     console.log(`Query took: ${Date.now() - this.start} milliseconds`);
 });
 
-
-tourSchema.index({ startLocation: '2dsphere' });
 const Tour = mongoose.model('Tour', tourSchema)
 
 module.exports = Tour
