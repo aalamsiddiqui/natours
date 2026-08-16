@@ -90,7 +90,18 @@ exports.login = catchAsync(async (req, res, next) => {
 
     res.status(200).json({
         status: 'success',
-        token: signToken(user._id)
+        token: signToken(user._id),
+        data: {
+            user: {
+                _id: user._id,
+                name: user.name,
+                email: user.email,
+                role: user.role,
+                photo: user.photo,
+                passwordChangedAt: user.passwordChangedAt,
+                __v: user.__v
+            }
+        }
     })
 })
 
