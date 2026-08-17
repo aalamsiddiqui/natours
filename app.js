@@ -1,3 +1,4 @@
+const path = require("path")
 const express = require("express")
 const morgan = require('morgan')
 const AppError = require('./utils/appError')
@@ -14,11 +15,19 @@ const hpp = require('hpp')
 
 const app = express()
 
+app.set("view engine", "pug")
+app.set("views", path.join(__dirname, "views"))
+
 // Express 5 default query parser does NOT support nested bracket params
 // like ?duration[gte]=7. Use the 'extended' (qs) parser so that
 // ?duration[gte]=7&duration[lte]=10 becomes { duration: { gte, lte } }.
 app.set('query parser', 'extended')
 
+
+// Serving static files
+app.use(express.static(path.join(__dirname, 'public')))
+
+// Set security HTTP headers
 app.use(helmet())
 app.use(express.json());
 // 1) MIDDLEWARES
@@ -56,8 +65,6 @@ app.use(hpp({
 }))
 
 
-// Serving static files
-app.use(express.static(`${__dirname}/public`))
 
 // Test middleware
 app.use((req, res, next) => {
@@ -73,6 +80,10 @@ app.use((req, res, next) => {
 
 
 // 3) ROUTES
+app.get('/', (req, res) => {
+    res.status(200).render('base')
+})
+
 app.use('/api/v1/tours', tourRouter)
 app.use('/api/v1/users', userRouter)
 app.use('/api/v1/reviews', reviewRouter)
