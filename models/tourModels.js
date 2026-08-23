@@ -10,6 +10,11 @@ const tourSchema = new mongoose.Schema({
         unique: true,
         trim: true
     },
+    slug: {
+        type: String,
+        unique: true,
+        lowercase: true
+    },
     duration: {
         type: Number,
         required: [true, 'A tour must have a duration']

@@ -15,7 +15,6 @@ exports.deleteOne = Model => CatchAsync(async (req, res, next) => {
         status: 'success',
         data: null
     });
-    next()
 })
 
 exports.updateOne = Model => CatchAsync(async (req, res, next) => {
@@ -46,7 +45,6 @@ exports.createOne = Model => CatchAsync(async (req, res, next) => {
         status: 'success',
         data: { doc: doc }
     });
-    next()
 })
 
 exports.getOne = (Model, popOptions) => CatchAsync(async (req, res, next) => {
@@ -66,7 +64,6 @@ exports.getOne = (Model, popOptions) => CatchAsync(async (req, res, next) => {
             data: doc
         }
     });
-    next()
 })
 
 exports.getAll = Model => CatchAsync(async (req, res, next) => {
@@ -91,5 +88,4 @@ exports.getAll = Model => CatchAsync(async (req, res, next) => {
             data: docs
         }
     })
-    next()
 })
