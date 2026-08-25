@@ -558,6 +558,7 @@ body {
   width: 32px;
   height: 40px;
   cursor: pointer;
+  z-index: 1;
 }
 
 .mapboxgl-popup {
@@ -571,6 +572,13 @@ body {
   font-size: 1.4rem;
   -webkit-box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.15) !important;
   box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.location-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  color: #55c57a;
+  font-weight: 700;
 }
 
 .section-reviews {

@@ -30,7 +30,20 @@ app.set('query parser', 'extended')
 app.use(express.static(path.join(__dirname, 'public')))
 
 // Set security HTTP headers
-app.use(helmet())
+app.use(helmet({
+    contentSecurityPolicy: {
+        directives: {
+            defaultSrc: ["'self'"],
+            scriptSrc: ["'self'", 'https://api.mapbox.com'],
+            styleSrc: ["'self'", "'unsafe-inline'", 'https://api.mapbox.com', 'https://fonts.googleapis.com'],
+            fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+            imgSrc: ["'self'", 'data:', 'blob:', 'https://*.mapbox.com'],
+            connectSrc: ["'self'", 'https://api.mapbox.com', 'https://*.mapbox.com'],
+            workerSrc: ["'self'", 'blob:'],
+            childSrc: ["'self'", 'blob:']
+        }
+    }
+}))
 app.use(express.json());
 // 1) MIDDLEWARES
 console.log(process.env.NODE_ENV)
@@ -82,6 +95,11 @@ app.use((req, res, next) => {
 
 
 // 3) ROUTES
+
+// Chrome DevTools requests this optional file automatically.
+app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
+    res.status(204).end()
+})
 
 app.use('/', viewRouter)
 app.use('/api/v1/tours', tourRouter)
