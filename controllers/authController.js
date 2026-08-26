@@ -88,21 +88,7 @@ exports.login = catchAsync(async (req, res, next) => {
         return next(new AppError('Incorrect email or password', 401));
     }
 
-    res.status(200).json({
-        status: 'success',
-        token: signToken(user._id),
-        data: {
-            user: {
-                _id: user._id,
-                name: user.name,
-                email: user.email,
-                role: user.role,
-                photo: user.photo,
-                passwordChangedAt: user.passwordChangedAt,
-                __v: user.__v
-            }
-        }
-    })
+    createSendToken(user, 200, res)
 })
 
 exports.protect = catchAsync(async (req, res, next) => {
@@ -112,6 +98,8 @@ exports.protect = catchAsync(async (req, res, next) => {
     if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
         token = req.headers.authorization.split(' ')[1]
         console.log('PROTECT MIDDLEWARE: Token extracted (first 10 chars):', token.substring(0, 10) + '...');
+    } else if (req.cookies.jwt) {
+        token = req.cookies.jwt;
     }
 
     if (!token) {

@@ -6,7 +6,7 @@ block append head
     link(href='https://api.mapbox.com/mapbox-gl-js/v2.15.0/mapbox-gl.css', rel='stylesheet')
 
 block scripts
-    script(src='/js/map-init.js')
+    script(src='/js/bundle.js')
    
 
 mixin overviewBox(label,text,icon) 
@@ -92,4 +92,4 @@ block content
             .cta__content
                 h2.heading-secondary What are you waiting for?
                 p.cta__text= ` ${tour.duration} days. 1 adventure. Infinite memories. Make it yours today!`
-                button.btn.btn--green.span-all-rows Book tour now!
+                button#book-tour.btn.btn--green.span-all-rows(type='button', data-tour-id=tour.id) Book tour now!

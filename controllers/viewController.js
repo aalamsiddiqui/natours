@@ -5,7 +5,7 @@ const slugify = require('slugify')
 
 const createSlug = name => slugify(name, { lower: true, remove: /[^\w-]+/g })
 
-exports.getOverview = catchAsync(async (req, res) => {
+exports.getOverview = catchAsync(async (req, res, next) => {
 
     const tours = (await Tour.find()).map(tour => {
         const tourData = tour.toObject()
@@ -53,3 +53,10 @@ exports.getTour = catchAsync(async (req, res, next) => {
         tour
     })
 })
+
+
+exports.getLoginForm = (req, res) => {
+    res.status(200).render('login', {
+        'title': "Log into your account"
+    })
+}

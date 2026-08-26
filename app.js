@@ -9,6 +9,7 @@ const userRouter = require('./routes/userRoutes')
 const reviewRouter = require('./routes/reviewRoutes')
 const viewRouter = require('./routes/viewRoutes')
 
+const cookieParser = require('cookie-parser')
 const helmet = require('helmet')
 const mongoSanitize = require('./utils/mongoSanitize')
 const xssClean = require('./utils/xssClean')
@@ -34,16 +35,19 @@ app.use(helmet({
     contentSecurityPolicy: {
         directives: {
             defaultSrc: ["'self'"],
-            scriptSrc: ["'self'", 'https://api.mapbox.com'],
+            scriptSrc: ["'self'", 'https://api.mapbox.com', 'https://js.stripe.com'],
             styleSrc: ["'self'", "'unsafe-inline'", 'https://api.mapbox.com', 'https://fonts.googleapis.com'],
             fontSrc: ["'self'", 'https://fonts.gstatic.com'],
             imgSrc: ["'self'", 'data:', 'blob:', 'https://*.mapbox.com'],
-            connectSrc: ["'self'", 'https://api.mapbox.com', 'https://*.mapbox.com'],
+            connectSrc: ["'self'", 'https://api.mapbox.com', 'https://*.mapbox.com', 'https://api.stripe.com'],
+            frameSrc: ["'self'", 'https://js.stripe.com', 'https://hooks.stripe.com'],
             workerSrc: ["'self'", 'blob:'],
             childSrc: ["'self'", 'blob:']
         }
     }
 }))
+
+
 app.use(express.json());
 // 1) MIDDLEWARES
 console.log(process.env.NODE_ENV)
@@ -63,6 +67,7 @@ app.use('/api', limiter)
 
 // Body parser, reading data from body into req.body
 app.use(express.json({ limit: '10kb' }))
+app.use(cookieParser())
 
 // data sanitization against NoSQL query injection
 app.use(mongoSanitize)
@@ -89,7 +94,7 @@ app.use((req, res, next) => {
 
 app.use((req, res, next) => {
     req.requestTime = new Date().toISOString()
-    console.log(req.headers)
+    console.log(req.cookies)
     next()
 })
 
