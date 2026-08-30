@@ -4,7 +4,7 @@ block content
     main.main
         .login-form
             h2.heading-secondary.ma-bt-lg Create your account
-            form.form.form--signup(onsubmit="handleSignupSubmit(event)")
+            form.form.form--signup
                 .form__group
                     label.form__label(for='name') Name
                     input#name.form__input(type='text', placeholder='Your name', required)
@@ -20,12 +20,3 @@ block content
                 .form__group
                     button.btn.btn--green(type='submit') Sign up
 
-script.
-  function handleSignupSubmit(e) {
-    e.preventDefault();
-    const name = document.getElementById('name').value;
-    const email = document.getElementById('email').value;
-    const password = document.getElementById('password').value;
-    const passwordConfirm = document.getElementById('passwordConfirm').value;
-    authFunctions.signup(name, email, password, passwordConfirm);
-  }

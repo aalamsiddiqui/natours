@@ -9,11 +9,15 @@ const http = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    return { data: await res.json() };
+    const responseData = await res.json();
+    if (!res.ok) throw new Error(responseData.message || 'Request failed');
+    return { data: responseData };
   },
   get: async (url) => {
     const res = await fetch(url, { method: 'GET' });
-    return { data: await res.json() };
+    const responseData = await res.json();
+    if (!res.ok) throw new Error(responseData.message || 'Request failed');
+    return { data: responseData };
   }
 };
 
