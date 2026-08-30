@@ -1,0 +1,7 @@
+{
+  "ignore": ["node_modules", "public", "dist", ".git"],
+  "watch": ["server.js", "app.js", "controllers", "routes", "models", "utils"],
+  "env": {
+    "NODE_ENV": "development"
+  }
+}

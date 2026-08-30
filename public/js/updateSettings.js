@@ -1,5 +1,4 @@
 /* eslint-disable */
-import axios from 'axios';
 import { showAlert } from './alerts';
 
 // type is either 'password' or 'data'
@@ -10,16 +9,17 @@ export const updateSettings = async (data, type) => {
         ? '/api/v1/users/updateMyPassword'
         : '/api/v1/users/updateMe';
 
-    const res = await axios({
+    const res = await fetch(url, {
       method: 'PATCH',
-      url,
-      data
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
     });
 
-    if (res.data.status === 'success') {
+    const resData = await res.json();
+    if (resData.status === 'success') {
       showAlert('success', `${type.toUpperCase()} updated successfully!`);
     }
   } catch (err) {
-    showAlert('error', err.response.data.message);
+    showAlert('error', err.message || 'Update failed');
   }
 };
