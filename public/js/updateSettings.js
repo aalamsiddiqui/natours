@@ -16,9 +16,11 @@ export const updateSettings = async (data, type) => {
     });
 
     const resData = await res.json();
-    if (resData.status === 'success') {
-      showAlert('success', `${type.toUpperCase()} updated successfully!`);
+    if (!res.ok || resData.status !== 'success') {
+      throw new Error(resData.message || 'Update failed');
     }
+
+    showAlert('success', `${type.toUpperCase()} updated successfully!`);
   } catch (err) {
     showAlert('error', err.message || 'Update failed');
   }

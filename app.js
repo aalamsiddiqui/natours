@@ -32,19 +32,19 @@ app.use(express.static(path.join(__dirname, 'public')))
 
 // Set security HTTP headers
 app.use(helmet({
-    contentSecurityPolicy: {
-        directives: {
-            defaultSrc: ["'self'"],
-            scriptSrc: ["'self'", 'https://api.mapbox.com', 'https://js.stripe.com'],
-            styleSrc: ["'self'", "'unsafe-inline'", 'https://api.mapbox.com', 'https://fonts.googleapis.com'],
-            fontSrc: ["'self'", 'https://fonts.gstatic.com'],
-            imgSrc: ["'self'", 'data:', 'blob:', 'https://*.mapbox.com'],
-            connectSrc: ["'self'", 'https://api.mapbox.com', 'https://*.mapbox.com', 'https://api.stripe.com'],
-            frameSrc: ["'self'", 'https://js.stripe.com', 'https://hooks.stripe.com'],
-            workerSrc: ["'self'", 'blob:'],
-            childSrc: ["'self'", 'blob:']
-        }
+  contentSecurityPolicy: {
+    directives: {
+      defaultSrc: ["'self'"],
+      scriptSrc: ["'self'", 'https://api.mapbox.com', 'https://js.stripe.com'],
+      styleSrc: ["'self'", "'unsafe-inline'", 'https://api.mapbox.com', 'https://fonts.googleapis.com'],
+      fontSrc: ["'self'", 'https://fonts.gstatic.com'],
+      imgSrc: ["'self'", 'data:', 'blob:', 'https://*.mapbox.com'],
+      connectSrc: ["'self'", 'https://api.mapbox.com', 'https://*.mapbox.com', 'https://api.stripe.com'],
+      frameSrc: ["'self'", 'https://js.stripe.com', 'https://hooks.stripe.com'],
+      workerSrc: ["'self'", 'blob:'],
+      childSrc: ["'self'", 'blob:']
     }
+  }
 }))
 
 
@@ -53,20 +53,21 @@ app.use(express.json());
 console.log(process.env.NODE_ENV)
 // 1.1) Development logging
 if (process.env.NODE_ENV === 'development') {
-    app.use(morgan('dev'))
+  app.use(morgan('dev'))
 }
 
 // 2) Rate Limiting
 const limiter = rateLimit({
-    max: 100,
-    windowMs: 60 * 60 * 1000,
-    message: 'Too many requests from this IP, please try again in an hour!'
+  max: 100,
+  windowMs: 60 * 60 * 1000,
+  message: 'Too many requests from this IP, please try again in an hour!'
 })
 app.use('/api', limiter)
 
 
 // Body parser, reading data from body into req.body
 app.use(express.json({ limit: '10kb' }))
+app.use(express.urlencoded({ extended: true, limit: '10kb' }))
 app.use(cookieParser())
 
 // data sanitization against NoSQL query injection
@@ -77,25 +78,25 @@ app.use(xssClean)
 
 // Prevent parameter pollution
 app.use(hpp({
-    whitelist: [
-        'duration', 'ratingsQuantity',
-        'ratingsAverage', 'maxGroup',
-        "difficulty", 'price'
-    ]
+  whitelist: [
+    'duration', 'ratingsQuantity',
+    'ratingsAverage', 'maxGroup',
+    "difficulty", 'price'
+  ]
 }))
 
 
 
 // Test middleware
 app.use((req, res, next) => {
-    console.log("Hello from the Middleware...👋")
-    next()
+  console.log("Hello from the Middleware...👋")
+  next()
 })
 
 app.use((req, res, next) => {
-    req.requestTime = new Date().toISOString()
-    console.log(req.cookies)
-    next()
+  req.requestTime = new Date().toISOString()
+  console.log(req.cookies)
+  next()
 })
 
 
@@ -103,7 +104,7 @@ app.use((req, res, next) => {
 
 // Chrome DevTools requests this optional file automatically.
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
-    res.status(204).end()
+  res.status(204).end()
 })
 
 app.use('/', viewRouter)
@@ -112,7 +113,7 @@ app.use('/api/v1/users', userRouter)
 app.use('/api/v1/reviews', reviewRouter)
 
 app.use((req, res, next) => {
-    next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
+  next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
 });
 
 app.use(globalErrorHandler)

@@ -30,44 +30,78 @@ const handleValidationErrorDB = err => {
 };
 
 const sendErrorDev = (err, req, res) => {
-    // Log the error for debugging
-    console.error('ERROR 💥', err);
+  // Log the error for debugging
+  console.error('ERROR 💥', err);
 
-    // Set the response status and send the error message
-    res.status(err.statusCode).json({
-        status: 'error',
-        message: err.message,
-        stack: err.stack,
-    });
-};
-
-const handleError = (err, req, res, next) => {
-    if (res.headersSent) {
-        return next(err); // Prevent sending headers again
-    }
-    sendErrorDev(err, req, res);
-};
-
-const sendErrorProd = (err, res) => {
-  // Operational, trusted error: send message to client
-  if (err.isOperational) {
-    res.status(err.statusCode).json({
+  // Set the response status and send the error message
+  // API
+  if (req.originalUrl.startsWith('/api')) {
+    return res.status(err.statusCode).json({
       status: err.status,
-      message: err.message
-    });
-
-    // Programming or other unknown error: don't leak error details
+      message: err.message,
+      stack: err.stack,
+    })
   } else {
-    // 1) Log error
-    console.error('ERROR 💥', err);
-
-    // 2) Send generic message
-    res.status(500).json({
-      status: 'error',
-      message: 'Something went very wrong!'
-    });
+    // RENDERED WEBSITE
+    return res.status(err.statusCode).render('error', {
+      title: 'Something Went Wrong...!!',
+      msg: err.message
+    })
   }
 };
+
+const sendErrorProd = (err, req, res) => {
+  // A) API
+  if (req.originalUrl.startsWith('/api')) {
+    // Operational, trusted error: send message to client
+    if (err.isOperational) {
+      return res.status(err.statusCode).json({
+        status: err.status,
+        message: err.message
+      });
+
+      // Programming or other unknown error: don't leak error details
+    } else {
+      // 1) Log error
+      console.error('ERROR 💥', err);
+
+      // 2) Send generic message
+      return res.status(500).json({
+        status: 'error',
+        message: 'Something went very wrong!'
+      });
+    }
+  } else {
+    // B) RENDERED WEBSITE
+    // Operational, trusted error: send message to client
+    if (err.isOperational) {
+      return res.status(err.statusCode).render('error', {
+        title: 'Something Went Wrong...!!',
+        msg: err.message
+      })
+
+      // Programming or other unknown error: don't leak error details
+    } else {
+      // 1) Log error
+      console.error('ERROR 💥', err);
+
+      // 2) Send generic message
+      return res.status(500).render('error', {
+        title: 'Something Went Wrong...!!',
+        msg: 'Please try again later.'
+      })
+    }
+  }
+}
+
+const handleError = (err, req, res, next) => {
+  if (res.headersSent) {
+    return next(err); // Prevent sending headers again
+  }
+  sendErrorDev(err, req, res);
+  next()
+};
+
 
 module.exports = (err, req, res, next) => {
   // console.log(err.stack);
@@ -95,6 +129,7 @@ module.exports = (err, req, res, next) => {
   if (process.env.NODE_ENV === 'development') {
     sendErrorDev(error, req, res);
   } else if (process.env.NODE_ENV === 'production') {
-    sendErrorProd(error, res);
+    sendErrorProd(error, req, res);
   }
+  next()
 };
