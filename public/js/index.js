@@ -12,7 +12,7 @@ const loginForm = document.querySelector('.form--login');
 const signupForm = document.querySelector('.form--signup');
 const logOutBtn = document.querySelector('.nav__el--logout');
 const userDataForm = document.querySelector('.form-user-data');
-const userPasswordForm = document.querySelector('.form-user-password');
+const userPasswordForm = document.querySelector('.form-user-settings');
 const bookBtn = document.getElementById('book-tour');
 
 // DELEGATION
@@ -56,17 +56,20 @@ if (userDataForm)
 if (userPasswordForm)
   userPasswordForm.addEventListener('submit', async e => {
     e.preventDefault();
-    document.querySelector('.btn--save-password').textContent = 'Updating...';
+    const savePasswordBtn = document.querySelector('.btn--save-password');
+    savePasswordBtn.textContent = 'Updating...';
+    savePasswordBtn.disabled = true;
 
     const passwordCurrent = document.getElementById('password-current').value;
     const password = document.getElementById('password').value;
     const passwordConfirm = document.getElementById('password-confirm').value;
     await updateSettings(
-      { passwordCurrent, password, passwordConfirm },
+      { oldPassword: passwordCurrent, password, passwordConfirm },
       'password'
     );
 
-    document.querySelector('.btn--save-password').textContent = 'Save password';
+    savePasswordBtn.textContent = 'Save password';
+    savePasswordBtn.disabled = false;
     document.getElementById('password-current').value = '';
     document.getElementById('password').value = '';
     document.getElementById('password-confirm').value = '';
