@@ -42,15 +42,22 @@ if (signupForm)
 if (logOutBtn) logOutBtn.addEventListener('click', logout);
 
 if (userDataForm)
-  userDataForm.addEventListener('submit', e => {
+  userDataForm.addEventListener('submit', async e => {
     e.preventDefault();
-    updateSettings(
+    const photo = document.getElementById('photo').files[0];
+    const resData = await updateSettings(
       {
         name: document.getElementById('name').value,
-        email: document.getElementById('email').value
+        email: document.getElementById('email').value,
+        photo
       },
       'data'
     );
+
+    if (resData?.data?.user?.photo) {
+      document.querySelector('.form__user-photo').src =
+        `/img/users/${resData.data.user.photo}?${Date.now()}`;
+    }
   });
 
 if (userPasswordForm)

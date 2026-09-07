@@ -9,10 +9,18 @@ export const updateSettings = async (data, type) => {
         ? '/api/v1/users/updateMyPassword'
         : '/api/v1/users/updateMe';
 
+    const body = new FormData();
+    Object.entries(data).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') {
+        body.append(key, value);
+      }
+    });
+
     const res = await fetch(url, {
       method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
+      headers:
+        type === 'password' ? { 'Content-Type': 'application/json' } : undefined,
+      body: type === 'password' ? JSON.stringify(data) : body
     });
 
     const resData = await res.json();
@@ -21,7 +29,9 @@ export const updateSettings = async (data, type) => {
     }
 
     showAlert('success', `${type.toUpperCase()} updated successfully!`);
+    return resData;
   } catch (err) {
     showAlert('error', err.message || 'Update failed');
+    return null;
   }
 };
