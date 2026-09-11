@@ -1,39 +1,72 @@
-const nodemailer = require('nodemailer');
+const nodemailer = require('nodemailer').require("dotenv").config();
+const pug = require('pug');
+const htmlToText = require('html-to-text');
 
 class Email {
-    constructor(user, url) {
-        this.to = user.email;
-        this.firstName = user.name.split(' ')[0];
-        this.url = url;
-        this.from = `Aalam Siddiqui <${process.env.EMAIL_FROM}>`;
+  constructor(user, url) {
+    this.to = user.email;
+    this.firstName = user.name.split(' ')[0];
+    this.url = url;
+    this.from = `Aalam Siddiqui <${process.env.EMAIL_FROM}>`;
+  }
+
+  newTransport() {
+    const useSendGrid =
+      process.env.EMAIL_PROVIDER === 'sendgrid' ||
+      process.env.NODE_ENV === 'production';
+
+    if (useSendGrid) {
+      // Sendgrid
+      return nodemailer.createTransport({
+        host: process.env.EMAIL_HOST,
+        port: Number(process.env.EMAIL_PORT) || 587,
+        secure: false,
+        auth: {
+          user: process.env.SENDGRID_USERNAME,
+          pass: process.env.SENDGRID_PASSWORD
+        }
+      });
     }
 
-    newTransport() {
-        return nodemailer.createTransport({
-            host: process.env.EMAIL_HOST,
-            port: process.env.EMAIL_PORT,
-            auth: {
-                user: process.env.EMAIL_USERNAME,
-                pass: process.env.EMAIL_PASSWORD
-            }
-        });
-    }
+    return nodemailer.createTransport({
+      host: process.env.EMAIL_HOST,
+      port: process.env.EMAIL_PORT,
+      auth: {
+        user: process.env.EMAIL_USERNAME,
+        pass: process.env.EMAIL_PASSWORD
+      }
+    });
+  }
 
-    async send(template, subject) {
-        // For now, send a simple text email. Later you can add HTML templates!
-        const mailOptions = {
-            from: this.from,
-            to: this.to,
-            subject,
-            text: `Hello ${this.firstName},\n\nForgot your password? Submit a PATCH request with your new password and passwordConfirm to: ${this.url}.\n\nIf you didn't forget your password, please ignore this email!`
-        };
+  async send(template, subject) {
+    // 1) Render HTML based on a pug template
+    const html = pug.renderFile(`${__dirname}/../views/emails/${template}.pug`, {
+      firstName: this.firstName,
+      url: this.url,
+      subject
+    });
 
-        await this.newTransport().sendMail(mailOptions);
-    }
+    // 2) Define email options
+    const mailOptions = await transporter.sendMail({
+      from: process.env.SENDGRID_FROM_EMAIL,
+      to: this.to,
+      subject,
+      html,
+      text: htmlToText.convert(html)
+    });
 
-    async sendPasswordReset() {
-        await this.send('passwordReset', 'Your password reset token (valid for 10 minutes)');
-    }
+    // 3) Create a transport and send email
+    await this.newTransport().sendMail(mailOptions);
+
+  }
+
+  async sendPasswordReset() {
+    await this.send('passwordReset', 'Your password reset token (valid for 10 minutes)');
+  }
+
+  async sendWelcome() {
+    await this.send('welcome', 'Welcome to the Natours Family!');
+  }
 }
 
 module.exports = Email;

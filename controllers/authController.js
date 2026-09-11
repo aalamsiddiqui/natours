@@ -44,15 +44,11 @@ exports.signup = catchAsync(async (req, res, next) => {
   if (!req.body) {
     return next(new AppError('Please provide user data in the request body', 400));
   }
-  const newUser = await User.create({
-    name: req.body.name,
-    email: req.body.email,
-    role: req.body.role,
-    password: req.body.password,
-    passwordConfirm: req.body.passwordConfirm,
-    photo: req.body.photo,
-    passwordChangedAt: Date.now() - 1000 * 60 * 10 // 10 minutes before the token is issued to ensure the password is changed before the token is used
-  })
+  const newUser = await User.create(req.body);
+  const url = `${req.protocol}://${req.get('host')}/me`;
+  console.log(url)
+
+  await new Email(newUser, url).sendWelcome();
 
   createSendToken(newUser, 201, res);
 })
