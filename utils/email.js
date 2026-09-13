@@ -1,4 +1,5 @@
-const nodemailer = require('nodemailer').require("dotenv").config();
+require('dotenv').config();
+const nodemailer = require('nodemailer');
 const pug = require('pug');
 const htmlToText = require('html-to-text');
 
@@ -7,7 +8,13 @@ class Email {
     this.to = user.email;
     this.firstName = user.name.split(' ')[0];
     this.url = url;
-    this.from = `Aalam Siddiqui <${process.env.EMAIL_FROM}>`;
+    const useSendGrid =
+      process.env.EMAIL_PROVIDER === 'sendgrid' ||
+      process.env.NODE_ENV === 'production';
+    const sender = useSendGrid
+      ? process.env.SENDGRID_FROM_EMAIL
+      : process.env.EMAIL_FROM;
+    this.from = `Aalam Siddiqui <${sender}>`;
   }
 
   newTransport() {
@@ -47,13 +54,13 @@ class Email {
     });
 
     // 2) Define email options
-    const mailOptions = await transporter.sendMail({
-      from: process.env.SENDGRID_FROM_EMAIL,
+    const mailOptions = {
+      from: this.from,
       to: this.to,
       subject,
       html,
       text: htmlToText.convert(html)
-    });
+    };
 
     // 3) Create a transport and send email
     await this.newTransport().sendMail(mailOptions);
