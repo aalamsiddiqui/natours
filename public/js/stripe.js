@@ -1,18 +1,16 @@
 /* eslint-disable */
 import { showAlert } from './alerts';
-const stripe = Stripe('pk_test_BUkd0ZXAj6m0q0jMyRgBxNns00PPtgvjjr');
 
 export const bookTour = async tourId => {
   try {
     // 1) Get checkout session from API
     const res = await fetch(`/api/v1/bookings/checkout-session/${tourId}`);
-    const data = await res.json();
-    // console.log(data);
+    if (!res.ok) throw new Error('Could not create checkout session');
 
-    // 2) Create checkout form + change credit card
-    await stripe.redirectToCheckout({
-      sessionId: data.session.id
-    });
+    const data = await res.json();
+
+    // 2) Redirect to the hosted Checkout page
+    window.location.assign(data.session.url);
   } catch (err) {
     console.log(err);
     showAlert('error', err);
