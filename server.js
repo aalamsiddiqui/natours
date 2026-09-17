@@ -10,10 +10,8 @@ process.on('uncaughtException', (err) => {
 dotenv.config({ path: './config.env' })
 const app = require('./app')
 
-const DB = process.env.DATABASE.replace(
-  '<PASSWORD>',
-  process.env.DATABASE_PASSWORD
-);
+const DB = (process.env.DATABASE || process.env.DATABASE_LOCAL || 'mongodb://localhost:27017/natours')
+  .replace('<PASSWORD>', process.env.DATABASE_PASSWORD || '');
 
 mongoose.connect(DB, {
   connectTimeoutMS: 60000,
