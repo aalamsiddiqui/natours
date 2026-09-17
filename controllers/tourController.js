@@ -1,4 +1,3 @@
-console.log('CONTROLLER LOADED')
 const multer = require('multer')
 const sharp = require('sharp')
 const Tour = require('./../models/tourModels')

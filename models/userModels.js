@@ -127,7 +127,7 @@ userSchema.methods.createPasswordResetToken = function () {
     .update(resetToken)
     .digest('hex');
 
-  console.log('Reset Token (plaintext):', resetToken);
+  // console.log('Reset Token (plaintext):', resetToken);
 
   // Set passwordResetTokenExpire to 10 minutes from now
   this.passwordResetTokenExpire = Date.now() + 10 * 60 * 1000;

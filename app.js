@@ -10,6 +10,7 @@ const reviewRouter = require('./routes/reviewRoutes')
 const bookingRouter = require('./routes/bookingRoutes')
 const viewRouter = require('./routes/viewRoutes')
 
+const compression = require('compression')
 const cookieParser = require('cookie-parser')
 const helmet = require('helmet')
 const mongoSanitize = require('./utils/mongoSanitize')
@@ -86,7 +87,7 @@ app.use(hpp({
   ]
 }))
 
-
+app.use(compression())
 
 // Test middleware
 app.use((req, res, next) => {
