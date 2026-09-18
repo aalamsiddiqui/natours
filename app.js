@@ -104,6 +104,10 @@ app.use((req, res, next) => {
 
 // 3) ROUTES
 
+app.get('/health', (req, res) => {
+  res.status(200).json({ status: 'success' })
+})
+
 // Chrome DevTools requests this optional file automatically.
 app.get('/.well-known/appspecific/com.chrome.devtools.json', (req, res) => {
   res.status(204).end()

@@ -1,5 +1,6 @@
+const path = require('path')
 const dotenv = require('dotenv')
-const mongoose = require('mongoose');
+const mongoose = require('mongoose')
 
 process.on('uncaughtException', (err) => {
   console.log(err);
@@ -7,11 +8,31 @@ process.on('uncaughtException', (err) => {
   process.exit(1);
 });
 
-dotenv.config({ path: './config.env' })
+dotenv.config({ path: path.join(__dirname, 'config.env') })
+
+const isProduction = process.env.NODE_ENV === 'production'
+const databaseUrl = process.env.DATABASE || (!isProduction && process.env.DATABASE_LOCAL)
+const requiredEnvironmentVariables = ['JWT_SECRET', 'STRIPE_SECRET_KEY']
+
+if (!databaseUrl) {
+  throw new Error('DATABASE must be set. Production deployments cannot use a local database.')
+}
+
+if (isProduction && /localhost|127\.0\.0\.1/.test(databaseUrl)) {
+  throw new Error('DATABASE must point to a hosted MongoDB instance in production.')
+}
+
+const missingEnvironmentVariables = requiredEnvironmentVariables.filter(
+  (name) => !process.env[name]
+)
+
+if (missingEnvironmentVariables.length > 0) {
+  throw new Error(`Missing required environment variables: ${missingEnvironmentVariables.join(', ')}`)
+}
+
 const app = require('./app')
 
-const DB = (process.env.DATABASE || process.env.DATABASE_LOCAL || 'mongodb://localhost:27017/natours')
-  .replace('<PASSWORD>', process.env.DATABASE_PASSWORD || '');
+const DB = databaseUrl.replace('<PASSWORD>', process.env.DATABASE_PASSWORD || '')
 
 mongoose.connect(DB, {
   connectTimeoutMS: 60000,
@@ -20,20 +41,28 @@ mongoose.connect(DB, {
   retryWrites: true
 })
   .then(() => {
-    console.log('DB connection successful!');
-  });
+    console.log('DB connection successful!')
+    server = app.listen(port, '0.0.0.0', () => {
+      console.log(`The app is running on port ${port}.`)
+    })
+    server.keepAliveTimeout = 120000
+    server.headersTimeout = 120000
+  })
+  .catch((error) => {
+    console.error('Database connection failed:', error.message)
+    process.exit(1)
+  })
 
 // 4) START THE SERVER
 
 
-const port = process.env.PORT || 3000
-const server = app.listen(port, () => {
-  console.log(`the app is running on this ${port}....`)
-})
+const port = Number(process.env.PORT) || 3000
+let server
 
 process.on('unhandledRejection', (err, promise) => {
   console.log(err);
   console.log('UNHANDLED REJECTION! 💥 Shutting down...');
+  if (!server) process.exit(1)
   server.close(() => {
     process.exit(1);
   });

@@ -6,6 +6,9 @@
   "author": "Aalam Siddiqui",
   "type": "commonjs",
   "main": "app.js",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "start": "node server.js",
     "debug": "node --inspect-brk server.js",
