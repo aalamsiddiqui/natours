@@ -56,7 +56,7 @@ mongoose.connect(DB, {
 // 4) START THE SERVER
 
 
-const port = Number(process.env.PORT) || 3000
+const port = Number(process.env.PORT) || 8080
 let server
 
 process.on('unhandledRejection', (err, promise) => {
