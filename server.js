@@ -10,6 +10,8 @@ process.on('uncaughtException', (err) => {
 
 dotenv.config({ path: path.join(__dirname, 'config.env') })
 
+const port = Number.parseInt(process.env.PORT, 10) || 8080
+let server
 const isProduction = process.env.NODE_ENV === 'production'
 const databaseUrl = process.env.DATABASE || (!isProduction && process.env.DATABASE_LOCAL)
 const requiredEnvironmentVariables = ['JWT_SECRET', 'STRIPE_SECRET_KEY']
@@ -54,10 +56,6 @@ mongoose.connect(DB, {
   })
 
 // 4) START THE SERVER
-
-
-const port = Number(process.env.PORT) || 8080
-let server
 
 process.on('unhandledRejection', (err, promise) => {
   console.log(err);

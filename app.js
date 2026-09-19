@@ -105,7 +105,10 @@ app.use((req, res, next) => {
 // 3) ROUTES
 
 app.get('/health', (req, res) => {
-  res.status(200).json({ status: 'success' })
+  res.status(200).json({
+    status: 'success',
+    message: 'Railway server is working'
+  })
 })
 
 // Chrome DevTools requests this optional file automatically.
