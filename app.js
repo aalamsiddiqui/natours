@@ -128,3 +128,5 @@ app.use((req, res, next) => {
 
 app.use(globalErrorHandler)
 module.exports = app
+
+// the above code sets up an Express application with various middlewares for security, logging, and request handling. It defines routes for tours, users, and reviews, and includes error handling for undefined routes. The application is configured to parse JSON requests, sanitize data against NoSQL injection and XSS attacks, and prevent parameter pollution.
