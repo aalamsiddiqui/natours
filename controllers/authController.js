@@ -16,10 +16,12 @@ const createSendToken = (user, statusCode, res) => {
   const token = signToken(user._id);
   const cookieExpiresDays =
     parseInt(process.env.JWT_COOKIE_EXPIRES_IN, 10) || 90;
+  const cookieMaxAge = cookieExpiresDays * 24 * 60 * 60 * 1000;
   const cookieOptions = {
     httpOnly: true,
     sameSite: "lax",
-    expires: new Date(Date.now() + cookieExpiresDays * 24 * 60 * 60 * 1000),
+    maxAge: cookieMaxAge,
+    expires: new Date(Date.now() + cookieMaxAge),
   };
 
   if (process.env.NODE_ENV === "production") cookieOptions.secure = true;
