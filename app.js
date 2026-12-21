@@ -10,6 +10,7 @@ const reviewRouter = require("./routes/reviewRoutes");
 const bookingRouter = require("./routes/bookingRoutes");
 const bookingController = require("./controllers/bookingController");
 const viewRouter = require("./routes/viewRoutes");
+const connectDatabase = require("./utils/connectDatabase");
 
 const compression = require("compression");
 const cookieParser = require("cookie-parser");
@@ -128,13 +129,19 @@ app.use((req, res, next) => {
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "success",
-    message: "Railway server is working",
+    message: "Vercel server is working",
   });
 });
 
 // Chrome DevTools requests this optional file automatically.
 app.get("/.well-known/appspecific/com.chrome.devtools.json", (req, res) => {
   res.status(204).end();
+});
+
+app.use((req, res, next) => {
+  connectDatabase()
+    .then(() => next())
+    .catch(next);
 });
 
 app.use("/", viewRouter);
