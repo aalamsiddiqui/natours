@@ -1,9 +1,13 @@
 const multer = require('multer')
 const sharp = require('sharp')
+const mongoose = require('mongoose')
 const User = require('./../models/userModels')
 const catchAsync = require('./../utils/catchAsync')
 const AppError = require('./../utils/appError')
 const factory = require('./handlerFactory');
+
+const USER_PHOTOS_COLLECTION = 'userPhotos'
+const getUserPhotosCollection = () => mongoose.connection.db.collection(USER_PHOTOS_COLLECTION)
 
 // const multerStorage = multer.diskStorage({
 //   destination: (req, file, cb) => {
@@ -41,13 +45,42 @@ exports.resizeUserPhoto = catchAsync(async (req, res, next) => {
   const filename = `user-${req.user.id}-${Date.now()}.jpeg`
   req.file.filename = filename
 
-  await sharp(req.file.buffer)
+  const buffer = await sharp(req.file.buffer)
     .resize(500, 500)
     .toFormat('jpeg')
     .jpeg({ quality: 90 })
-    .toFile(`public/img/users/${filename}`)
+    .toBuffer()
+
+  await getUserPhotosCollection().updateOne(
+    { _id: filename },
+    {
+      $set: {
+        filename,
+        contentType: 'image/jpeg',
+        data: buffer,
+        updatedAt: new Date()
+      }
+    },
+    { upsert: true }
+  )
 
   next()
+})
+
+exports.getUserPhoto = catchAsync(async (req, res, next) => {
+  const { filename } = req.params
+  if (!filename || !/^user-[a-f0-9]+-\d+\.jpeg$/i.test(filename)) return next()
+
+  const photo = await getUserPhotosCollection().findOne({ _id: filename })
+  if (!photo || !photo.data) return next()
+
+  const data = Buffer.isBuffer(photo.data)
+    ? photo.data
+    : Buffer.from(photo.data.buffer || photo.data)
+
+  res.set('Content-Type', photo.contentType || 'image/jpeg')
+  res.set('Cache-Control', 'public, max-age=31536000, immutable')
+  res.send(data)
 })
 
 

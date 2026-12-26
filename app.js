@@ -9,6 +9,7 @@ const userRouter = require("./routes/userRoutes");
 const reviewRouter = require("./routes/reviewRoutes");
 const bookingRouter = require("./routes/bookingRoutes");
 const bookingController = require("./controllers/bookingController");
+const userController = require("./controllers/userController");
 const viewRouter = require("./routes/viewRoutes");
 const connectDatabase = require("./utils/connectDatabase");
 
@@ -143,6 +144,8 @@ app.use((req, res, next) => {
     .then(() => next())
     .catch(next);
 });
+
+app.get("/img/users/:filename", userController.getUserPhoto);
 
 app.use("/", viewRouter);
 app.use("/api/v1/tours", tourRouter);
