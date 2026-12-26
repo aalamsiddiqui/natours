@@ -5,11 +5,15 @@ let connectionPromise;
 module.exports = () => {
   const databaseUrl =
     process.env.DATABASE ||
+    process.env.MONGODB_URI ||
+    process.env.MONGO_URI ||
     (process.env.NODE_ENV !== "production" && process.env.DATABASE_LOCAL);
 
   if (!databaseUrl) {
     return Promise.reject(
-      new Error("DATABASE must be set for the deployed application."),
+      new Error(
+        "DATABASE, MONGODB_URI, or MONGO_URI must be set for the deployed application.",
+      ),
     );
   }
 
