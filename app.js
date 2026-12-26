@@ -18,8 +18,12 @@ const helmet = require("helmet");
 const mongoSanitize = require("./utils/mongoSanitize");
 const xssClean = require("./utils/xssClean");
 const hpp = require("hpp");
+const { inject } = require("@vercel/analytics");
 
 const app = express();
+
+// Initialize Vercel Analytics
+inject({ mode: process.env.NODE_ENV === "production" ? "production" : "development" });
 
 app.set("trust proxy", 1);
 app.set("view engine", "pug");
@@ -43,6 +47,7 @@ app.use(
           "'self'",
           "https://api.mapbox.com",
           "https://js.stripe.com",
+          "https://cdn.vercel-insights.com",
         ],
         styleSrc: [
           "'self'",
@@ -57,6 +62,7 @@ app.use(
           "https://api.mapbox.com",
           "https://*.mapbox.com",
           "https://api.stripe.com",
+          "https://*.vercel-insights.com",
         ],
         frameSrc: [
           "'self'",
